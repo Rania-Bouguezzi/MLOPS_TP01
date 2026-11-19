@@ -8,3 +8,15 @@ wheels/
 
 # Virtual environments
 .venv
+
+
+# MLflow local tracking
+mlflow.db
+mlflow.db-*
+mlartifacts/
+mlruns/
+# MLflow local tracking
+mlflow.db
+mlflow.db-*
+mlartifacts/
+mlruns/
