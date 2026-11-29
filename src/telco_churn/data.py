@@ -1,10 +1,9 @@
-
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
 from telco_churn.pipeline import (
-    NUMERIC_FEATURES,
     CATEGORICAL_FEATURES,
+    NUMERIC_FEATURES,
 )
 
 RANDOM_STATE = 42
@@ -25,9 +24,7 @@ def load_data(path=DATA_PATH):
         raise ValueError(f"Missing columns: {missing_columns}")
 
     # Convert whitespace-only TotalCharges to missing values
-    df["TotalCharges"] = df["TotalCharges"].replace(
-        r"^\s*$", pd.NA, regex=True
-    )
+    df["TotalCharges"] = df["TotalCharges"].replace(r"^\s*$", pd.NA, regex=True)
 
     # Strict numeric conversion
     for column in NUMERIC_FEATURES:

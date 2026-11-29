@@ -1,18 +1,17 @@
-
 from sklearn.ensemble import RandomForestClassifier
 
+from telco_churn.artifacts import save_model
 from telco_churn.data import load_data, split_data
+from telco_churn.evaluation import evaluate_model
+from telco_churn.metadata import save_metadata
 from telco_churn.pipeline import (
-    NUMERIC_FEATURES,
     CATEGORICAL_FEATURES,
+    NUMERIC_FEATURES,
 )
 from telco_churn.training import train_model
-from telco_churn.evaluation import evaluate_model
-from telco_churn.artifacts import save_model
-from telco_churn.metadata import save_metadata
-
 
 RANDOM_STATE = 42
+
 
 def run_training():
 

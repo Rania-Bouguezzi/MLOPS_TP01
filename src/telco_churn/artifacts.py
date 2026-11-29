@@ -1,7 +1,6 @@
-
 from pathlib import Path
-import joblib
 
+import joblib
 
 MODEL_PATH = Path("models/churn_pipeline.joblib")
 

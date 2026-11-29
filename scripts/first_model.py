@@ -1,11 +1,8 @@
-
 import pandas as pd
-
-from sklearn.model_selection import train_test_split
-from sklearn.linear_model import LogisticRegression
 from sklearn.dummy import DummyClassifier
+from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, confusion_matrix
-
+from sklearn.model_selection import train_test_split
 
 # ==========================================
 # 1. CONFIGURATION
@@ -21,14 +18,18 @@ FEATURES = ["tenure", "MonthlyCharges"]
 # 2. CHARGEMENT ET NETTOYAGE
 # ==========================================
 
+
 def load_data(path):
 
     df = pd.read_csv(path)
 
     # Vérifier les colonnes avant toute manipulation
     required_columns = [
-        "customerID", "tenure", "MonthlyCharges",
-        "TotalCharges", "Churn"
+        "customerID",
+        "tenure",
+        "MonthlyCharges",
+        "TotalCharges",
+        "Churn",
     ]
 
     missing_columns = set(required_columns) - set(df.columns)
@@ -37,14 +38,10 @@ def load_data(path):
         raise ValueError(f"Colonnes manquantes : {missing_columns}")
 
     # Remplacer les chaînes vides ou composées d'espaces par NA
-    df["TotalCharges"] = df["TotalCharges"].replace(
-        r"^\s*$", pd.NA, regex=True
-    )
+    df["TotalCharges"] = df["TotalCharges"].replace(r"^\s*$", pd.NA, regex=True)
 
     # Conversion numérique stricte
-    df["TotalCharges"] = pd.to_numeric(
-        df["TotalCharges"], errors="raise"
-    )
+    df["TotalCharges"] = pd.to_numeric(df["TotalCharges"], errors="raise")
 
     # Vérifier les valeurs de la cible
     if not df["Churn"].isin(["Yes", "No"]).all():
@@ -57,20 +54,18 @@ def load_data(path):
 # 3. SPLIT TRAIN / VALIDATION / TEST
 # ==========================================
 
+
 def split_data(df):
 
     train_df, remaining_df = train_test_split(
-        df,
-        test_size=0.40,
-        stratify=df["Churn"],
-        random_state=RANDOM_STATE
+        df, test_size=0.40, stratify=df["Churn"], random_state=RANDOM_STATE
     )
 
     valid_df, test_df = train_test_split(
         remaining_df,
         test_size=0.50,
         stratify=remaining_df["Churn"],
-        random_state=RANDOM_STATE
+        random_state=RANDOM_STATE,
     )
 
     return train_df, valid_df, test_df
@@ -80,14 +75,12 @@ def split_data(df):
 # 4. PREPARATION DES DONNEES
 # ==========================================
 
+
 def prepare_xy(df):
 
     X = df[FEATURES].copy()
 
-    y = df["Churn"].map({
-        "No": 0,
-        "Yes": 1
-    })
+    y = df["Churn"].map({"No": 0, "Yes": 1})
 
     if y.isna().any():
         raise ValueError("La cible contient des valeurs non reconnues.")
@@ -99,17 +92,14 @@ def prepare_xy(df):
 # 5. EVALUATION
 # ==========================================
 
+
 def evaluate_model(name, model, X, y):
 
     predictions = model.predict(X)
 
     accuracy = accuracy_score(y, predictions)
 
-    matrix = confusion_matrix(
-        y,
-        predictions,
-        labels=[0, 1]
-    )
+    matrix = confusion_matrix(y, predictions, labels=[0, 1])
 
     print(f"\n===== {name} =====")
     print(f"Accuracy: {accuracy:.4f}")
@@ -126,6 +116,7 @@ def evaluate_model(name, model, X, y):
 # 6. EXECUTION
 # ==========================================
 
+
 def main():
 
     df = load_data(DATA_PATH)
@@ -140,17 +131,11 @@ def main():
     print("Test:", len(test_df))
 
     # Vérification des identifiants
-    assert set(train_df["customerID"]).isdisjoint(
-        valid_df["customerID"]
-    )
+    assert set(train_df["customerID"]).isdisjoint(valid_df["customerID"])
 
-    assert set(train_df["customerID"]).isdisjoint(
-        test_df["customerID"]
-    )
+    assert set(train_df["customerID"]).isdisjoint(test_df["customerID"])
 
-    assert set(valid_df["customerID"]).isdisjoint(
-        test_df["customerID"]
-    )
+    assert set(valid_df["customerID"]).isdisjoint(test_df["customerID"])
 
     print("\nAucun chevauchement entre les ensembles.")
 
@@ -162,24 +147,14 @@ def main():
 
     logistic_model.fit(X_train, y_train)
 
-    evaluate_model(
-        "Logistic Regression",
-        logistic_model,
-        X_valid,
-        y_valid
-    )
+    evaluate_model("Logistic Regression", logistic_model, X_valid, y_valid)
 
     # Baseline
     baseline = DummyClassifier(strategy="most_frequent")
 
     baseline.fit(X_train, y_train)
 
-    evaluate_model(
-        "Dummy Classifier",
-        baseline,
-        X_valid,
-        y_valid
-    )
+    evaluate_model("Dummy Classifier", baseline, X_valid, y_valid)
 
 
 if __name__ == "__main__":

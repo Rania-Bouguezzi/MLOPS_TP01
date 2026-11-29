@@ -158,14 +158,18 @@ from telco_churn.artifacts import load_model
 
 model = load_model()
 
-X_new = pd.DataFrame([{
-    "tenure": 12,
-    "MonthlyCharges": 70,
-    "TotalCharges": 840,
-    "Contract": "Month-to-month",
-    "InternetService": "DSL",
-    "PaymentMethod": "Electronic check"
-}])
+X_new = pd.DataFrame(
+    [
+        {
+            "tenure": 12,
+            "MonthlyCharges": 70,
+            "TotalCharges": 840,
+            "Contract": "Month-to-month",
+            "InternetService": "DSL",
+            "PaymentMethod": "Electronic check",
+        }
+    ]
+)
 
 prediction = model.predict(X_new)
 probability = model.predict_proba(X_new)[:, 1]
@@ -183,3 +187,12 @@ print(probability)
 - Unknown categories are ignored during prediction.
 
 The fitted preprocessing steps are saved together with the classifier.
+
+## TP04 — Testing and Code Quality
+
+### Run automated tests
+
+Run the four focused tests:
+
+```bash
+uv run pytest -v

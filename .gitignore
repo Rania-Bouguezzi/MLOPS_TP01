@@ -20,3 +20,9 @@ mlflow.db
 mlflow.db-*
 mlartifacts/
 mlruns/
+# Testing and code quality
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/

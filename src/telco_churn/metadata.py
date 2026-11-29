@@ -1,14 +1,13 @@
-
-import json
 import hashlib
+import json
 import platform
-from pathlib import Path
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from importlib.metadata import version
+from pathlib import Path
 
 from telco_churn.pipeline import (
-    NUMERIC_FEATURES,
     CATEGORICAL_FEATURES,
+    NUMERIC_FEATURES,
 )
 
 METADATA_PATH = Path("models/metadata.json")
@@ -25,6 +24,7 @@ def calculate_file_hash(path):
 
     return sha256.hexdigest()
 
+
 def save_metadata(
     metrics,
     classifier,
@@ -37,13 +37,11 @@ def save_metadata(
     """Save model configuration and training metadata."""
 
     metadata = {
-        "created_at": datetime.now(timezone.utc).isoformat(),
+        "created_at": datetime.now(UTC).isoformat(),
         "model": classifier.__class__.__name__,
         "model_parameters": classifier.get_params(),
         "primary_metric": "average_precision",
-        "validation_metrics": {
-            key: float(value) for key, value in metrics.items()
-        },
+        "validation_metrics": {key: float(value) for key, value in metrics.items()},
         "positive_class": 1,
         "classification_threshold": 0.5,
         "random_state": random_state,
@@ -52,9 +50,9 @@ def save_metadata(
             "categorical": CATEGORICAL_FEATURES,
         },
         "split": {
-        "train_customer_ids": list(train_ids),
-        "validation_customer_ids": list(valid_ids),
-        "test_customer_ids": list(test_ids),
+            "train_customer_ids": list(train_ids),
+            "validation_customer_ids": list(valid_ids),
+            "test_customer_ids": list(test_ids),
         },
         "preprocessing": {
             "numeric_imputation": "median",

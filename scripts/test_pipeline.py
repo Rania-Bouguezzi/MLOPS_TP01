@@ -1,22 +1,15 @@
-
 import pandas as pd
-
-from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score, confusion_matrix
+from sklearn.model_selection import train_test_split
 
 from telco_churn.pipeline import build_pipeline
-
 
 RANDOM_STATE = 42
 DATA_PATH = "data/raw/telco.csv"
 
 NUMERIC_FEATURES = ["tenure", "MonthlyCharges", "TotalCharges"]
 
-CATEGORICAL_FEATURES = [
-    "Contract",
-    "InternetService",
-    "PaymentMethod"
-]
+CATEGORICAL_FEATURES = ["Contract", "InternetService", "PaymentMethod"]
 
 FEATURES = NUMERIC_FEATURES + CATEGORICAL_FEATURES
 
@@ -27,12 +20,8 @@ def main():
     df = pd.read_csv(DATA_PATH)
 
     # Clean TotalCharges
-    df["TotalCharges"] = df["TotalCharges"].replace(
-        r"^\s*$", pd.NA, regex=True
-    )
-    df["TotalCharges"] = pd.to_numeric(
-        df["TotalCharges"], errors="raise"
-    )
+    df["TotalCharges"] = df["TotalCharges"].replace(r"^\s*$", pd.NA, regex=True)
+    df["TotalCharges"] = pd.to_numeric(df["TotalCharges"], errors="raise")
 
     # Prepare target
     y = df["Churn"].map({"No": 0, "Yes": 1})
@@ -40,19 +29,15 @@ def main():
 
     # Train / validation / test split
     X_train, X_remaining, y_train, y_remaining = train_test_split(
-        X,
-        y,
-        test_size=0.40,
-        stratify=y,
-        random_state=RANDOM_STATE
+        X, y, test_size=0.40, stratify=y, random_state=RANDOM_STATE
     )
 
-    X_valid, X_test, y_valid, y_test = train_test_split(
+    X_valid, _X_test, y_valid, _y_test = train_test_split(
         X_remaining,
         y_remaining,
         test_size=0.50,
         stratify=y_remaining,
-        random_state=RANDOM_STATE
+        random_state=RANDOM_STATE,
     )
 
     # Build and fit pipeline

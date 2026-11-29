@@ -1,13 +1,11 @@
-
 import mlflow
 import mlflow.sklearn
 
 from telco_churn.data import load_data, split_data
 from telco_churn.pipeline import (
-    NUMERIC_FEATURES,
     CATEGORICAL_FEATURES,
+    NUMERIC_FEATURES,
 )
-
 
 # ==========================================
 # 1. CONFIGURATION
@@ -79,15 +77,9 @@ probabilities = model.predict_proba(X_new)[:, positive_index]
 
 print("\nPredictions:")
 
-for i, (prediction, probability) in enumerate(
-    zip(predictions, probabilities)
-):
+for i, (prediction, probability) in enumerate(zip(predictions, probabilities)):
     label = "Churn" if prediction == 1 else "No Churn"
 
-    print(
-        f"Customer {i + 1}: "
-        f"{label} | "
-        f"Churn probability: {probability:.4f}"
-    )
+    print(f"Customer {i + 1}: {label} | Churn probability: {probability:.4f}")
 
 print("\nInference completed successfully.")

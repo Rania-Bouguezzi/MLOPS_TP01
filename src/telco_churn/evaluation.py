@@ -1,15 +1,11 @@
-
-import numpy as np
-
 from sklearn.metrics import (
     accuracy_score,
-    precision_score,
-    recall_score,
-    f1_score,
     average_precision_score,
     confusion_matrix,
+    f1_score,
+    precision_score,
+    recall_score,
 )
-
 
 THRESHOLD = 0.5
 
@@ -26,19 +22,11 @@ def evaluate_model(model, X_valid, y_valid):
     predictions = (positive_scores >= THRESHOLD).astype(int)
 
     metrics = {
-        "average_precision": average_precision_score(
-            y_valid, positive_scores
-        ),
+        "average_precision": average_precision_score(y_valid, positive_scores),
         "accuracy": accuracy_score(y_valid, predictions),
-        "precision": precision_score(
-            y_valid, predictions, zero_division=0
-        ),
-        "recall": recall_score(
-            y_valid, predictions, zero_division=0
-        ),
-        "f1": f1_score(
-            y_valid, predictions, zero_division=0
-        ),
+        "precision": precision_score(y_valid, predictions, zero_division=0),
+        "recall": recall_score(y_valid, predictions, zero_division=0),
+        "f1": f1_score(y_valid, predictions, zero_division=0),
     }
 
     matrix = confusion_matrix(

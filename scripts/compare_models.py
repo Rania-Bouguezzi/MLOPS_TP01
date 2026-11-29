@@ -1,24 +1,21 @@
-
 import time
+
 import pandas as pd
-
-from sklearn.model_selection import train_test_split
-from sklearn.linear_model import LogisticRegression
-from sklearn.tree import DecisionTreeClassifier
-from sklearn.ensemble import RandomForestClassifier
 from sklearn.dummy import DummyClassifier
-
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     accuracy_score,
-    precision_score,
-    recall_score,
-    f1_score,
     average_precision_score,
     confusion_matrix,
+    f1_score,
+    precision_score,
+    recall_score,
 )
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
 
 from telco_churn.pipeline import build_pipeline
-
 
 # ==========================================
 # 1. CONFIGURATION
@@ -48,14 +45,13 @@ THRESHOLD = 0.5
 # 2. LOAD AND PREPARE DATA
 # ==========================================
 
+
 def load_data():
 
     df = pd.read_csv(DATA_PATH)
 
     # Validate required columns
-    required_columns = [
-        "customerID", "Churn"
-    ] + FEATURES
+    required_columns = ["customerID", "Churn"] + FEATURES
 
     missing_columns = set(required_columns) - set(df.columns)
 
@@ -63,9 +59,7 @@ def load_data():
         raise ValueError(f"Missing columns: {missing_columns}")
 
     # Normalize whitespace-only TotalCharges
-    df["TotalCharges"] = df["TotalCharges"].replace(
-        r"^\s*$", pd.NA, regex=True
-    )
+    df["TotalCharges"] = df["TotalCharges"].replace(r"^\s*$", pd.NA, regex=True)
 
     # Strict numeric conversion
     for column in NUMERIC_FEATURES:
@@ -80,6 +74,7 @@ def load_data():
 # ==========================================
 # 3. REPRODUCIBLE DATA SPLIT
 # ==========================================
+
 
 def split_data(df):
 
@@ -104,6 +99,7 @@ def split_data(df):
 # 4. EVALUATION FUNCTION
 # ==========================================
 
+
 def evaluate_model(model, X_valid, y_valid):
 
     # Find the probability column for positive class 1
@@ -116,19 +112,11 @@ def evaluate_model(model, X_valid, y_valid):
 
     # Calculate metrics
     metrics = {
-        "average_precision": average_precision_score(
-            y_valid, positive_scores
-        ),
+        "average_precision": average_precision_score(y_valid, positive_scores),
         "accuracy": accuracy_score(y_valid, predictions),
-        "precision": precision_score(
-            y_valid, predictions, zero_division=0
-        ),
-        "recall": recall_score(
-            y_valid, predictions, zero_division=0
-        ),
-        "f1": f1_score(
-            y_valid, predictions, zero_division=0
-        ),
+        "precision": precision_score(y_valid, predictions, zero_division=0),
+        "recall": recall_score(y_valid, predictions, zero_division=0),
+        "f1": f1_score(y_valid, predictions, zero_division=0),
     }
 
     matrix = confusion_matrix(
@@ -148,6 +136,7 @@ def evaluate_model(model, X_valid, y_valid):
 # ==========================================
 # 5. MODEL COMPARISON
 # ==========================================
+
 
 def main():
 
@@ -191,7 +180,6 @@ def main():
 
     # Train and evaluate each learned classifier
     for name, classifier in models.items():
-
         print(f"\nTraining {name}...")
 
         candidate = build_pipeline(classifier)
@@ -202,12 +190,14 @@ def main():
 
         metrics = evaluate_model(candidate, X_valid, y_valid)
 
-        results.append({
-            "model": name,
-            "configuration": str(classifier),
-            "fit_time_seconds": fit_time,
-            **metrics,
-        })
+        results.append(
+            {
+                "model": name,
+                "configuration": str(classifier),
+                "fit_time_seconds": fit_time,
+                **metrics,
+            }
+        )
 
         print("Average Precision:", round(metrics["average_precision"], 4))
         print("Accuracy:", round(metrics["accuracy"], 4))
@@ -225,16 +215,16 @@ def main():
     baseline.fit(X_train, y_train)
     fit_time = time.perf_counter() - start_time
 
-    baseline_metrics = evaluate_model(
-        baseline, X_valid, y_valid
-    )
+    baseline_metrics = evaluate_model(baseline, X_valid, y_valid)
 
-    results.append({
-        "model": "Majority Baseline",
-        "configuration": "DummyClassifier(strategy='most_frequent')",
-        "fit_time_seconds": fit_time,
-        **baseline_metrics,
-    })
+    results.append(
+        {
+            "model": "Majority Baseline",
+            "configuration": "DummyClassifier(strategy='most_frequent')",
+            "fit_time_seconds": fit_time,
+            **baseline_metrics,
+        }
+    )
 
     # Save comparison table
     results_df = pd.DataFrame(results)

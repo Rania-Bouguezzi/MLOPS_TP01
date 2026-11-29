@@ -1,5 +1,3 @@
-
-import json
 import subprocess
 import tempfile
 import time
@@ -8,27 +6,24 @@ from pathlib import Path
 import mlflow
 import mlflow.sklearn
 import pandas as pd
-
-from sklearn.linear_model import LogisticRegression
-from sklearn.tree import DecisionTreeClassifier
 from sklearn.ensemble import RandomForestClassifier
-
+from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     average_precision_score,
+    confusion_matrix,
+    f1_score,
     precision_score,
     recall_score,
-    f1_score,
-    confusion_matrix,
 )
+from sklearn.tree import DecisionTreeClassifier
 
 from telco_churn.data import load_data, split_data
-from telco_churn.pipeline import (
-    build_pipeline,
-    NUMERIC_FEATURES,
-    CATEGORICAL_FEATURES,
-)
 from telco_churn.metadata import calculate_file_hash
-
+from telco_churn.pipeline import (
+    CATEGORICAL_FEATURES,
+    NUMERIC_FEATURES,
+    build_pipeline,
+)
 
 # ==========================================
 # 1. CONFIGURATION
@@ -45,12 +40,10 @@ FEATURES = NUMERIC_FEATURES + CATEGORICAL_FEATURES
 
 MODELS = {
     "logistic-regression": LogisticRegression(max_iter=1000),
-
     "decision-tree": DecisionTreeClassifier(
         max_depth=5,
         random_state=RANDOM_STATE,
     ),
-
     "random-forest": RandomForestClassifier(
         n_estimators=100,
         max_depth=8,
@@ -64,6 +57,7 @@ MODELS = {
 # 2. EVALUATION
 # ==========================================
 
+
 def evaluate_model(model, X_valid, y_valid):
 
     positive_index = list(model.classes_).index(1)
@@ -73,18 +67,10 @@ def evaluate_model(model, X_valid, y_valid):
     predictions = (positive_scores >= THRESHOLD).astype(int)
 
     metrics = {
-        "val_average_precision": average_precision_score(
-            y_valid, positive_scores
-        ),
-        "val_precision": precision_score(
-            y_valid, predictions, zero_division=0
-        ),
-        "val_recall": recall_score(
-            y_valid, predictions, zero_division=0
-        ),
-        "val_f1": f1_score(
-            y_valid, predictions, zero_division=0
-        ),
+        "val_average_precision": average_precision_score(y_valid, positive_scores),
+        "val_precision": precision_score(y_valid, predictions, zero_division=0),
+        "val_recall": recall_score(y_valid, predictions, zero_division=0),
+        "val_f1": f1_score(y_valid, predictions, zero_division=0),
     }
 
     matrix = confusion_matrix(
@@ -99,6 +85,7 @@ def evaluate_model(model, X_valid, y_valid):
 # ==========================================
 # 3. MAIN WORKFLOW
 # ==========================================
+
 
 def main():
 
@@ -184,7 +171,6 @@ def main():
     # ==========================================
 
     for run_name, classifier in MODELS.items():
-
         # Reuse the previous comparison:
         # only Random Forest needs to be trained and registered.
         if run_name != "random-forest":
@@ -195,7 +181,6 @@ def main():
         pipeline = build_pipeline(classifier)
 
         with mlflow.start_run(run_name=f"{run_name}-registered") as run:
-
             # Parameters
             params = {
                 "model_type": classifier.__class__.__name__,
@@ -203,18 +188,22 @@ def main():
                 "threshold": THRESHOLD,
             }
 
-            params.update({
-                f"model_{key}": str(value)
-                for key, value in classifier.get_params().items()
-            })
+            params.update(
+                {
+                    f"model_{key}": str(value)
+                    for key, value in classifier.get_params().items()
+                }
+            )
 
             mlflow.log_params(params)
 
             # Provenance tags
-            mlflow.set_tags({
-                "git_commit": git_commit,
-                "data_sha256": data_hash,
-            })
+            mlflow.set_tags(
+                {
+                    "git_commit": git_commit,
+                    "data_sha256": data_hash,
+                }
+            )
 
             # Dataset inputs
             mlflow.log_input(
@@ -247,7 +236,6 @@ def main():
 
             # Save confusion matrix
             with tempfile.TemporaryDirectory() as temp_dir:
-
                 matrix_path = Path(temp_dir) / "confusion_matrix.csv"
 
                 matrix_df = pd.DataFrame(
@@ -276,7 +264,7 @@ def main():
                 input_example=X_train.head(3),
                 registered_model_name="telco-churn",
                 serialization_format="cloudpickle",
-                                                  )
+            )
             print("Run ID:", run.info.run_id)
             print("Metrics:", metrics)
             print("Model URI:", model_info.model_uri)
