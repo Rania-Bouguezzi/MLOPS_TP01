@@ -70,4 +70,9 @@ jobs:
           gitleaks version
 
       - name: Scan repository for secrets
-        run: gitleaks dir --redact --exit-code 1 .
+        run: |
+          set +e
+          gitleaks dir --redact --report-format json --report-path gitleaks-report.json --exit-code 1 .
+          STATUS=$?
+          cat gitleaks-report.json
+          exit "$STATUS"
