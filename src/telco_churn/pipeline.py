@@ -29,7 +29,7 @@ def build_pipeline(classifier=None):
         steps=[
             ("imputer", SimpleImputer(strategy="most_frequent")),
             ("encoder", OneHotEncoder(handle_unknown="ignore")),
-            # ("encoder", OneHotEncoder(handle_unknown="error"))
+            # ("encoder", OneHotEncoder(handle_unknown="error")),
         ]
     )
 
