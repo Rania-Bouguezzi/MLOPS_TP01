@@ -1,4 +1,3 @@
-
 name: Telco CI
 
 on:
@@ -59,13 +58,13 @@ jobs:
           ASSET="gitleaks_${VERSION}_linux_x64.tar.gz"
           BASE_URL="https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}"
 
-          curl -sSfL "${BASE_URL}/${ASSET}" -o gitleaks.tar.gz
+          curl -sSfL "${BASE_URL}/${ASSET}" -o "${ASSET}"
           curl -sSfL "${BASE_URL}/gitleaks_${VERSION}_checksums.txt" -o checksums.txt
 
           grep " ${ASSET}$" checksums.txt > checksum.txt
           sha256sum --check checksum.txt
 
-          tar -xzf gitleaks.tar.gz
+          tar -xzf "${ASSET}"
           sudo install -m 0755 gitleaks /usr/local/bin/gitleaks
 
           gitleaks version
