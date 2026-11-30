@@ -69,6 +69,21 @@ jobs:
 
           gitleaks version
 
+      - name: Debug README scanned by Gitleaks
+        run: |
+          echo "Commit:"
+          git rev-parse HEAD
+
+          echo "README information:"
+          wc -l README.md
+          ls -l README.md
+
+          echo "Sensitive pattern line numbers:"
+          grep -nE 'DB_PASSWORD|BUNDLE_ENTERPRISE' README.md | cut -d: -f1 || true
+
+          echo "README files in repository:"
+          find . -type f -name README.md -not -path './.git/*'
+
       - name: Scan repository for secrets
         run: |
           set +e
